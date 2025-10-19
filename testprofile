@@ -1,0 +1,125 @@
+# 创建“单 Region”应用 Profile（直接绑定某 Region 的基础模型 ARN）
+aws bedrock create-inference-profile \
+  --inference-profile-name "app-prof-tenantA" \
+  --description "Cost tracking for tenant A" \
+  --model-source "{\"foundationModelArn\":\"arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet\"}"
+
+
+aws bedrock create-inference-profile \
+  --inference-profile-name "my-inference-profile" \
+  --model-source copyFrom=arn:aws:bedrock:us-west-2:890717383483:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0 \
+  --tags key=Name,value=jingamz \
+  --region us-west-2
+
+
+  {
+            "inferenceProfileName": "US Anthropic Claude Sonnet 4.5",
+            "description": "Routes requests to Anthropic Claude Sonnet 4.5 in us-east-1, us-east-2 and us-west-2.",
+            "createdAt": "2025-09-27T07:01:53.787569+00:00",
+            "updatedAt": "2025-10-13T05:57:56.258152+00:00",
+            "inferenceProfileArn": "arn:aws:bedrock:us-west-2:890717383483:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+            "models": [
+                {
+                    "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                },
+                {
+                    "modelArn": "arn:aws:bedrock:us-east-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                },
+                {
+                    "modelArn": "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                }
+            ],
+            "inferenceProfileId": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+            "status": "ACTIVE",
+            "type": "SYSTEM_DEFINED"
+        },
+
+
+(base) lijing@LideMacBook-Pro ~ % aws bedrock create-inference-profile \
+  --inference-profile-name "my-inference-profile" \
+  --model-source copyFrom=arn:aws:bedrock:us-west-2:890717383483:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0 \
+  --tags key=Name,value=jingamz \
+  --region us-west-2
+{
+    "inferenceProfileArn": "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh",
+    "status": "ACTIVE"
+}        
+
+
+(base) lijing@LideMacBook-Pro ~ % aws bedrock list-inference-profiles --type-equals "APPLICATION" --region us-west-2 
+{
+    "inferenceProfileSummaries": [
+        {
+            "inferenceProfileName": "my-inference-profile",
+            "createdAt": "2025-10-19T03:40:45.909366+00:00",
+            "updatedAt": "2025-10-19T03:40:45.909366+00:00",
+            "inferenceProfileArn": "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh",
+            "models": [
+                {
+                    "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                },
+                {
+                    "modelArn": "arn:aws:bedrock:us-east-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                },
+                {
+                    "modelArn": "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+                }
+            ],
+            "inferenceProfileId": "wvim5c3ka8lh",
+            "status": "ACTIVE",
+            "type": "APPLICATION"
+        }
+    ]
+}
+
+(base) lijing@LideMacBook-Pro ~ % aws bedrock list-tags-for-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh" --region us-west-2 
+{
+    "tags": [
+        {
+            "key": "Name",
+            "value": "jingamz"
+        }
+    ]
+}
+(base) lijing@LideMacBook-Pro ~ % 
+
+aws bedrock tag-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh" --tags key=MAP,value=o-234cpjing
+
+(base) lijing@LideMacBook-Pro ~ % aws bedrock list-tags-for-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh" --region us-west-2 
+{
+    "tags": [
+        {
+            "key": "Name",
+            "value": "jingamz"
+        }
+    ]
+}
+
+untag-resource
+
+
+
+(base) lijing@LideMacBook-Pro ~ % aws bedrock list-tags-for-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh"                   
+{
+    "tags": [
+        {
+            "key": "MAP",
+            "value": "o-234cpjingh"
+        },
+        {
+            "key": "Name",
+            "value": "jingamz"
+        }
+    ]
+}
+(base) lijing@LideMacBook-Pro ~ % aws bedrock untag-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh" --tag-keys Name
+(base) lijing@LideMacBook-Pro ~ % aws bedrock list-tags-for-resource --resource-arn "arn:aws:bedrock:us-west-2:890717383483:application-inference-profile/wvim5c3ka8lh"        
+{
+    "tags": [
+        {
+            "key": "MAP",
+            "value": "o-234cpjingh"
+        }
+    ]
+}
+(base) lijing@LideMacBook-Pro ~ %
